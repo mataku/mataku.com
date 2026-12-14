@@ -53,6 +53,7 @@ Converts `articles/*.md` (with YAML frontmatter) to HTML and outputs them to `ou
 - `FrontmatterParser`: Parses `---`-delimited YAML frontmatter with SnakeYAML Engine, returns `Article(metadata, content, tags)`
 - `OutputWriter`: Writes generated HTML/XML only when the content differs from the file on disk, so an unchanged site produces no writes
 - `StaticFileSyncer`: Mirrors a source tree into `output/`, copying only files that are missing, differ in size, or are newer. Orphans are not removed; CI starts from a clean checkout and `make clean` handles local leftovers.
+- `PrismAssets`: Copies Prism.js from the `prismjs` npm package (`node_modules/prismjs`, so `npm ci` must run before `make generate`) into `output/assets/`: the core, the autoloader, and only the grammars for the languages used in fenced code blocks plus the grammars they require. Articles without a language-tagged code block do not load Prism at all. The minified files carry no license notice, so `articles/licenses.md` (linked from the footer) holds the license text of redistributed software; add an entry there when shipping another third-party asset.
 - `AssetHasher`: MD5-hashes CSS/JS files for cache busting (`styles.<hash>.css`, `theme.<hash>.js`)
 - `JsonWriter`: Manually builds JSON strings without external libraries (RFC 8259 escape handling)
 
@@ -79,7 +80,7 @@ Deployed via `cf deploy` ([cf CLI](https://blog.cloudflare.com/cloudflare-cf-cli
 ## Key Directories
 
 - `articles/` — Markdown article sources (frontmatter: title, date, tags); images for an article go in `articles/<slug>/`
-- `static/` — Site-wide static files copied verbatim into `output/` (favicon, prism.js bundles under `static/assets/`)
+- `static/` — Site-wide static files copied verbatim into `output/` (favicon and icons under `static/assets/`)
 - `templates/` — HTML templates (`article.html`, `index.html`, `404.html`), `article.md` for new articles, `styles.css` and `theme.js` (manually maintained)
 - `output/` — Generated output (gitignored, auto-generated, do not edit)
 - `worker/` — Cloudflare Worker source (Kotlin/Wasm)

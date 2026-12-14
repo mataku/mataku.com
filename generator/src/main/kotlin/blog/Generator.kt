@@ -14,6 +14,7 @@ class Generator {
   private val articlesDir: Path = projectRoot.resolve("articles")
   private val staticDir: Path = projectRoot.resolve("static")
   private val outputDir: Path = projectRoot.resolve("output")
+  private val prismDir: Path = projectRoot.resolve("node_modules/prismjs")
   private val articlesOutputDir: Path = outputDir.resolve("articles")
   private val templatePath: Path = projectRoot.resolve("templates/article.html")
   private val notFoundTemplatePath: Path = projectRoot.resolve("templates/404.html")
@@ -28,6 +29,7 @@ class Generator {
 
     val isDev = System.getenv("DEV") == "1"
     var hasNewArticles = false
+    val codeLanguages = mutableSetOf<String>()
 
     val markdownFiles =
       articlesDir
@@ -64,6 +66,9 @@ class Generator {
       val gistEmbeddedHtml = GistEmbedTransformer.transform(xEmbedResult.html)
       val htmlBody = gistEmbeddedHtml
 
+      val articleLanguages = PrismAssets.languagesIn(htmlBody)
+      codeLanguages += articleLanguages
+
       val tagsHtml = TagLink.renderAnchors(article.tags)
 
       val slug = file.nameWithoutExtension
@@ -80,6 +85,7 @@ class Generator {
       variables["header_actions"] = SiteConfig.headerActionsHtml
       variables["css_file"] = cssFile
       variables["theme_js_file"] = themeJsFile
+      variables["prism_scripts"] = if (articleLanguages.isEmpty()) "" else PrismAssets.SCRIPTS_HTML
       variables["x_widgets_script"] =
         if (xEmbedResult.hasXEmbed) {
           """<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>"""
@@ -102,6 +108,9 @@ class Generator {
       val markdownOutputFile = articlesOutputDir.resolve("$slug.md")
       if (OutputWriter.writeIfChanged(markdownOutputFile, markdown)) println("Generated: $markdownOutputFile")
     }
+
+    val prismCopied = PrismAssets.sync(prismDir, outputDir.resolve("assets"), codeLanguages)
+    println("Synced Prism assets: $prismCopied copied")
 
     val notFoundOutputPath = outputDir.resolve("404.html")
     if (!isDev || !notFoundOutputPath.exists() ||

@@ -30,14 +30,21 @@ object StaticFileSyncer {
         .asSequence()
         .filter { it.isRegularFile() && include(it) }
         .forEach { source ->
-          val target = targetRoot.resolve(source.relativeTo(sourceRoot))
-          if (isUpToDate(source, target)) return@forEach
-          target.parent.createDirectories()
-          Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING)
-          copied++
+          if (copyIfStale(source, targetRoot.resolve(source.relativeTo(sourceRoot)))) copied++
         }
     }
     return copied
+  }
+
+  /** Copies [source] over [target] unless the target is already up to date. Returns whether it copied. */
+  fun copyIfStale(
+    source: Path,
+    target: Path,
+  ): Boolean {
+    if (isUpToDate(source, target)) return false
+    target.parent.createDirectories()
+    Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING)
+    return true
   }
 
   private fun isUpToDate(

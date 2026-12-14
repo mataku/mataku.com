@@ -7,6 +7,7 @@ object SiteConfig {
         &copy; Takuma Homma
         <span class="footer-credit">Made with <a href="https://kotlinlang.org" target="_blank" rel="noopener">Kotlin</a></span>
         <span class="footer-credit"><a href="/articles/privacy_policy">Privacy Policy</a></span>
+        <span class="footer-credit"><a href="/articles/licenses">Licenses</a></span>
     </footer>
     """.trimIndent()
 
