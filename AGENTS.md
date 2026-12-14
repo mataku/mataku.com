@@ -20,7 +20,7 @@ make dev
 # Create a new article markdown file
 make new my-article
 
-# Build worker (Kotlin/Wasm → Wasm)
+# Build worker (Kotlin/Wasm → Wasm, optimized with Binaryen)
 make build-worker
 
 # Local preview of the built Worker + assets (cf build + vite preview)
