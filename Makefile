@@ -18,7 +18,7 @@ new:
 	@:
 
 build-worker:
-	./gradlew :worker:compileProductionExecutableKotlinWasmJs --no-daemon
+	./gradlew :worker:compileProductionExecutableKotlinWasmJsOptimize --no-daemon
 
 serve: build-worker dev
 	npx cf build
