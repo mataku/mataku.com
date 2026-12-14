@@ -72,21 +72,21 @@ worker_total_raw=0
 worker_total_gzip=0
 file_rows=""
 
-for f in "$BUNDLE_DIR"/*; do
-  [ -f "$f" ] || continue
+while IFS= read -r f; do
   name=$(basename "$f")
   case "$name" in
     *.map | README.md) continue ;;
   esac
-  name=$(printf '%s' "$name" | sed -E 's/^[0-9a-f]{8,}-//')
+  # Vite appends a content hash (blog-worker-<hash>.wasm); drop it so names stay comparable across builds.
+  name=$(printf '%s' "$name" | sed -E 's/-[A-Za-z0-9_-]{8}(\.[a-z]+)$/\1/')
   raw=$(wc -c < "$f" | tr -d '[:space:]')
   gz=$(gzip -9 -c "$f" | wc -c | tr -d '[:space:]')
   worker_total_raw=$((worker_total_raw + raw))
   worker_total_gzip=$((worker_total_gzip + gz))
   file_rows+="${raw}"$'\t'"${name}"$'\t'"${gz}"$'\n'
-done
+done < <(find "$BUNDLE_DIR" -type f)
 
-for required in entry.js blog-worker.wasm; do
+for required in index.js blog-worker.wasm; do
   if ! printf '%s' "$file_rows" | cut -f 2 | grep -qxF "$required"; then
     echo "$required not found in $BUNDLE_DIR" >&2
     exit 1

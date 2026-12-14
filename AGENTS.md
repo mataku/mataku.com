@@ -23,7 +23,7 @@ make new my-article
 # Build worker (Kotlin/Wasm → Wasm)
 make build-worker
 
-# Local development server (cf dev)
+# Local preview of the built Worker + assets (cf build + vite preview)
 make serve
 
 # Deploy to Cloudflare Workers (builds worker + generates articles first)
@@ -68,10 +68,11 @@ Kotlin/Wasm module compiled to WebAssembly that runs as a Cloudflare Worker. Han
 
 ### Cloudflare Workers + Static Assets
 
-Deployed via `cf deploy` ([cf CLI](https://blog.cloudflare.com/cloudflare-cf-cli-launch/), which delegates bundling to Wrangler). The Worker runs first for `/` and `/articles/<slug>` (`runWorkerFirst` in `cloudflare.config.ts`) so it can negotiate HTML vs. Markdown and set response headers. Every other path that matches a static asset (article images, `/assets/*`, `/page/*`, `/tags/*`, `feed.xml`, `sitemap.xml`) is served directly without invoking the Worker; the Worker handles whatever is left (robots.txt, 404).
+Deployed via `cf deploy` ([cf CLI](https://blog.cloudflare.com/cloudflare-cf-cli-launch/), which delegates bundling to Vite via `@cloudflare/vite-plugin`). The Worker runs first for `/` and `/articles/<slug>` (`runWorkerFirst` in `cloudflare.config.ts`) so it can negotiate HTML vs. Markdown and set response headers. Every other path that matches a static asset (article images, `/assets/*`, `/page/*`, `/tags/*`, `feed.xml`, `sitemap.xml`) is served directly without invoking the Worker; the Worker handles whatever is left (robots.txt, 404).
 
 - `cloudflare.config.ts`: cf project configuration (project name: `mataku-com`, entry: `worker/entry.js`, `ASSETS` binding)
-- `wrangler.config.ts`: Wrangler bundler options used by cf (assets dir: `output/`)
+- `vite.config.ts`: Vite options used by cf (`publicDir: "output"` makes the generated site the static assets)
+- `cf dev` (Vite dev server) does not work: Kotlin's `blog-worker.js-builtins.mjs` compiles Wasm at module evaluation, which workerd only allows at Worker startup, and the dev server evaluates modules per request. Use `make serve`, which serves the production build.
 - `cf build` writes its output to `.cloudflare/output/v<N>/` (used by `scripts/bundle-report.sh`)
 - PR previews are deployed with `cf previews deploy` (`build.yaml`); cache purge after deploy uses `cf cache purge` (`deploy.yaml`)
 
