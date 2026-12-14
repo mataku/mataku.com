@@ -20,8 +20,9 @@ new:
 build-worker:
 	./gradlew :worker:compileProductionExecutableKotlinWasmJs --no-daemon
 
-serve:
-	npx cf dev
+serve: build-worker dev
+	npx cf build
+	npx vite preview
 
 clean:
 	rm -rf output
