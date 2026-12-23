@@ -77,7 +77,7 @@ jobs:
 
       - name: Comment preview label hint on PR
         if: "!contains(github.event.pull_request.labels.*.name, 'preview')"
-        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: preview-hint
           message: |
@@ -85,7 +85,7 @@ jobs:
             > If you need a preview deployment for this PR, add the `preview` label.
 
       - name: Comment bundle report on PR
-        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: bundle-report
           path: bundle-report.md
