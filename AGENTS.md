@@ -75,7 +75,7 @@ Deployed via `cf deploy` ([cf CLI](https://blog.cloudflare.com/cloudflare-cf-cli
 - `vite.config.ts`: Vite options used by cf (`publicDir: "output"` makes the generated site the static assets)
 - `cf dev` (Vite dev server) does not work: Kotlin's `blog-worker.js-builtins.mjs` compiles Wasm at module evaluation, which workerd only allows at Worker startup, and the dev server evaluates modules per request. Use `make serve`, which serves the production build.
 - `cf build` writes its output to `.cloudflare/output/v<N>/` (used by `scripts/bundle-report.sh`)
-- PR previews are deployed with `cf previews deploy` (`build.yaml`); cache purge after deploy uses `cf cache purge` (`deploy.yaml`)
+- PR previews are deployed with `cf previews deploy` (`preview.yaml`, when the PR has the `preview` label); cache purge after deploy uses `cf cache purge` (`deploy.yaml`)
 
 ## Key Directories
 
