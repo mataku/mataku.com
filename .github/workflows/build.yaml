@@ -73,10 +73,23 @@ jobs:
           restore-keys: bundle-size-baseline-
 
       - name: Report bundle size
-        run: ./scripts/bundle-report.sh
+        run: |
+          ./scripts/bundle-report.sh
+          cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Queried live because bots enable auto-merge right after opening the PR,
+      # so the event payload still reports it as disabled.
+      - name: Check auto-merge
+        id: auto_merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          enabled=$(gh pr view "$PR_NUMBER" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview label hint on PR
-        if: "!contains(github.event.pull_request.labels.*.name, 'preview')"
+        if: "!contains(github.event.pull_request.labels.*.name, 'preview') && steps.auto_merge.outputs.enabled != 'true'"
         uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: preview-hint
@@ -84,17 +97,25 @@ jobs:
             > [!NOTE]
             > If you need a preview deployment for this PR, add the `preview` label.
 
-      - name: Comment bundle report on PR
-        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
-        with:
-          header: bundle-report
-          path: bundle-report.md
-
       - name: Check bundle size regression
         id: bundle_check
         env:
           BUNDLE_SIZE_THRESHOLD_PCT: ${{ vars.BUNDLE_SIZE_THRESHOLD_PCT }}
         run: ./scripts/bundle-check.sh
+
+      - name: Comment bundle report on PR
+        if: steps.bundle_check.outputs.regressed == 'true'
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+        with:
+          header: bundle-report
+          path: bundle-report.md
+
+      - name: Delete resolved bundle report on PR
+        if: steps.bundle_check.outputs.regressed != 'true'
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+        with:
+          header: bundle-report
+          delete: true
 
       - name: Disable auto-merge and request review
         if: steps.bundle_check.outputs.regressed == 'true'
